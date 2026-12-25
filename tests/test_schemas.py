@@ -5,6 +5,7 @@ from pydantic import ValidationError
 
 from invoice_agent.idp.schemas import LineItem
 
+
 def test_line_item_loads_all_fields():
     item = LineItem.model_validate(
         {
@@ -20,7 +21,7 @@ def test_line_item_loads_all_fields():
     assert item.amount == 1205
     assert item.unit_price == Decimal("120.5")
     assert item.tax_rate == 8
-    assert item.is_reduced_rate == True
+    assert item.is_reduced_rate is True
     assert item.quantity == Decimal(10)
 
 

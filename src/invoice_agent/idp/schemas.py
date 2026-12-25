@@ -10,4 +10,4 @@ class LineItem(BaseModel):
     quantity: Decimal | None = None
     unit_price: Decimal | None = None
     tax_rate: Literal[8, 10] | None = None
-    is_reduced_rate: bool | None = False
+    is_reduced_rate: bool = False
