@@ -224,3 +224,6 @@ __marimo__/
 
 # Personal learning plan
 docs/learning_plan.md
+
+# Session settings 
+.vscode/
