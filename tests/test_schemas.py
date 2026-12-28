@@ -1,9 +1,10 @@
+from datetime import date
 from decimal import Decimal
 
 import pytest
 from pydantic import ValidationError
 
-from invoice_agent.idp.schemas import LineItem, TaxSummary
+from invoice_agent.idp.schemas import Invoice, LineItem, TaxSummary
 
 
 def test_line_item_loads_all_fields():
@@ -66,3 +67,68 @@ def test_tax_summary_loads_from_dict():
 def test_tax_summary_requires_tax_rate():
     with pytest.raises(ValidationError):
         TaxSummary.model_validate({"subtotal": 200, "tax_amount": 10})
+
+
+def test_invoice_loads_from_dict():
+    invoice = Invoice.model_validate(
+        {
+            "issuer_name": "Adiya",
+            "registration_number": "T1234567890123",
+            "invoice_number": "AD2626",
+            "issue_date": "2026-12-27",
+            "total": 16400,
+            "transaction_date": "2026-12-27",
+            "due_date": "2026-12-28",
+            "recipient": "companyA",
+            "po_number": "PO261227",
+            "bank_account": "bnk19202122",
+            "line_items": [
+                {"description": "Books", "amount": 10000, "tax_rate": 10},
+                {"description": "Clothes", "amount": 5000, "tax_rate": 8},
+            ],
+            "tax_summaries": [
+                {"tax_rate": 10, "subtotal": 10000, "tax_amount": 1000},
+                {"tax_rate": 8, "subtotal": 5000, "tax_amount": 400},
+            ],
+        }
+    )
+    assert invoice.issuer_name == "Adiya"
+    assert invoice.registration_number == "T1234567890123"
+    assert invoice.invoice_number == "AD2626"
+    assert invoice.issue_date == date(2026, 12, 27)
+    assert invoice.total == 16400
+    assert len(invoice.line_items) == 2
+    assert len(invoice.tax_summaries) == 2
+    assert invoice.line_items[0].amount == 10000
+    assert invoice.line_items[1].amount == 5000
+    assert invoice.tax_summaries[0].tax_amount == 1000
+    assert invoice.tax_summaries[1].tax_amount == 400
+    assert invoice.transaction_date == date(2026, 12, 27)
+    assert invoice.due_date == date(2026, 12, 28)
+    assert invoice.recipient == "companyA"
+    assert invoice.po_number == "PO261227"
+    assert invoice.bank_account == "bnk19202122"
+
+
+def test_invoice_loads_without_registration_number():
+    invoice = Invoice.model_validate(
+        {
+            "issuer_name": "Adiya",
+            "invoice_number": "AD2626",
+            "issue_date": "2026-12-27",
+            "total": 10000,
+        }
+    )
+    assert invoice.registration_number is None
+
+
+def test_invoice_rejects_bad_line_item():
+    with pytest.raises(ValidationError):
+        Invoice.model_validate(
+            {
+                "line_items": [
+                    {"description": "Books", "amount": 100},
+                    {"description": "Books", "amount": "abc"},
+                ]
+            }
+        )
