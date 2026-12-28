@@ -227,3 +227,6 @@ docs/learning_plan.md
 
 # Session settings 
 .vscode/
+
+# Check command
+check.bat
