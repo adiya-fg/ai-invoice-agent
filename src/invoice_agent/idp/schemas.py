@@ -33,3 +33,11 @@ class Invoice(BaseModel):
     bank_account: str | None = None
     line_items: list[LineItem] = []
     tax_summaries: list[TaxSummary] = []
+
+
+class PurchaseOrder(BaseModel):
+    po_number: str
+    vendor: str
+    order_date: date
+    total: int
+    line_items: list[LineItem] = []

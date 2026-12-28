@@ -4,7 +4,7 @@ from decimal import Decimal
 import pytest
 from pydantic import ValidationError
 
-from invoice_agent.idp.schemas import Invoice, LineItem, TaxSummary
+from invoice_agent.idp.schemas import Invoice, LineItem, PurchaseOrder, TaxSummary
 
 
 def test_line_item_loads_all_fields():
@@ -130,5 +130,43 @@ def test_invoice_rejects_bad_line_item():
                     {"description": "Books", "amount": 100},
                     {"description": "Books", "amount": "abc"},
                 ]
+            }
+        )
+
+
+def test_purchase_order_loads_from_dict():
+    po = PurchaseOrder.model_validate(
+        {
+            "po_number": "PO123456",
+            "vendor": "Apple",
+            "order_date": date(2026, 12, 28),
+            "total": 16400,
+            "line_items": [
+                {"description": "Books", "amount": 10000, "tax_rate": 10},
+                {"description": "Clothes", "amount": 5000, "tax_rate": 8},
+            ],
+        }
+    )
+    assert po.po_number == "PO123456"
+    assert po.vendor == "Apple"
+    assert po.order_date == date(2026, 12, 28)
+    assert po.total == 16400
+    assert po.po_number == "PO123456"
+    assert len(po.line_items) == 2
+    assert po.line_items[0].amount == 10000
+    assert po.line_items[1].amount == 5000
+
+
+def test_purchase_order_requires_po_number():
+    with pytest.raises(ValidationError):
+        PurchaseOrder.model_validate(
+            {
+                "vendor": "Apple",
+                "order_date": date(2026, 12, 28),
+                "total": 16400,
+                "line_items": [
+                    {"description": "Books", "amount": 10000, "tax_rate": 10},
+                    {"description": "Clothes", "amount": 5000, "tax_rate": 8},
+                ],
             }
         )
